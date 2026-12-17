@@ -1,48 +1,58 @@
 #!/usr/bin/env python3
 """Generate neofetch-style SVG cards (dark_mode.svg & light_mode.svg).
 
-Left side: ASCII art of an AI agent. Right side: profile info.
-To go back to the portrait version, check out commit 123a976 of this file.
+Left side: ASCII robot art. Right side: profile info.
+
+ASCII robot art: "Medium" robot from inkmeascii.com (https://inkmeascii.com/ascii-art/robot/),
+converted from OpenMoji artwork (CC BY-SA 4.0).
+
+To go back to the hand-drawn agent or portrait versions, check out earlier commits
+of this file, dark_mode.svg, and light_mode.svg (e.g. 9ae6784 for the hand-drawn agent,
+123a976 for the portrait).
 """
 
 import html
 from pathlib import Path
 
 OUT_DIR = Path(__file__).resolve().parent
-ART_W = 46  # columns in the ASCII art block
 
 # ---------------------------------------------------------------------------
-# ASCII art: an AI agent robot (head with antenna, body with tool/memory
-# panels, arms, legs, and a caption line).
+# ASCII art: robot with antenna (inkmeascii.com "Medium", OpenMoji CC BY-SA 4.0).
 # ---------------------------------------------------------------------------
-AGENT_ART = [
-    "",
-    "     *      .       *        .      *",
-    "        .     *       .    *      .",
-    " " * 23 + "o",
-    " " * 23 + "|",
-    " " * 11 + "+" + "-" * 22 + "+",
-    " " * 11 + "|" + "     (O)       (O)    " + "|",
-    " " * 11 + "|" + "     '-'       '-'    " + "|",
-    " " * 11 + "|" + "     \\_________/      " + "|",
-    " " * 11 + "|" + " " * 22 + "|",
-    " " * 11 + "|" + "   >_  agent.run      " + "|",
-    " " * 11 + "+" + "-" * 22 + "+",
-    " " * 19 + "|__||__|" + " " * 19,
-    " " * 8 + "+" + "=" * 28 + "+",
-    "  [=]   |" + "   [ PLAN ]   [ TOOLS ]     " + "|   [=]  ",
-    "  [=]   |" + "   [ MEMORY ] [ LOOP ]      " + "|   [=]  ",
-    "  [=]   |" + "  > observe -> act -> log   " + "|   [=]  ",
-    "  [=]   |" + "  [#########---] 72%        " + "|   [=]  ",
-    " " * 5 + "   |" + " " * 28 + "|" + " " * 8,
-    " " * 8 + "+" + "=" * 28 + "+",
-    " " * 16 + "/|" + " " * 10 + "|\\",
-    " " * 14 + "/_|" + " " * 12 + "|_\\",
-    "  " + "~" * 42 + "  ",
-    "",
-    " " * 11 + "[ plan > act > observe ]",
-    "",
-]
+ROBOT_ART = r"""
+                           :=+++-
+                           -@-:=@-
+                -=+++++++++#%++*%*++++++++=-
+              -#*=-::::::::::::::::::::::-=*#-
+             +@-                            -@+
+            -@-                              -@-
+            =@:     :-==-          :===:     :@=
+        :=++*@:    :#+--#+        =%=-+%-    :@*++=:
+        =@-:+@:    -@=:-#*        +@-:=@-    :@+:-@=
+        +%  =@:     :=++=:         -+++-     :@=  %+
+        +@: =@:                              :@= :@+
+        +@  =@:       ::::::::::::::::       :@=  @+
+        =@=-*@:    :=**#*+*#*+*#*+*#*+*=:    :@*-=@=
+         :==+@:   :#*:=@::-@-::@=::@+::*#:   :@+==:
+            =@:   :@+ =@: -@- :@=  %+  +@:   :@=
+          : =@:    -***@++*@*++@*++@#+**-    :@= :
+            -@-      :-:---:---:---:--:      -@-
+             +@-                            -@+
+              -#*=-::::::::::::::::::::::-=*#-
+                -=++++++++++++++++++++++++=-
+"""
+
+ATTRIBUTION = "ASCII robot: inkmeascii.com (OpenMoji artwork, CC BY-SA 4.0)"
+
+
+def robot_lines() -> list[str]:
+    lines = ROBOT_ART.split("\n")
+    # Drop leading/trailing blank lines from the triple-quoted string
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    while lines and not lines[-1].strip():
+        lines.pop()
+    return lines
 
 
 def make_row(key: str, value: str, total_width: int = 58) -> tuple[str, str, str]:
@@ -170,10 +180,12 @@ def build_svg(ascii_lines: list[str], mode: str = "dark") -> str:
 
 
 def main() -> None:
-    art = [line.ljust(ART_W) for line in AGENT_ART]
+    lines = robot_lines()
+    art_w = max(len(line) for line in lines)
+    art = [line.ljust(art_w) for line in lines]
     (OUT_DIR / "dark_mode.svg").write_text(build_svg(art, "dark"), encoding="utf-8")
     (OUT_DIR / "light_mode.svg").write_text(build_svg(art, "light"), encoding="utf-8")
-    print(f"ASCII art: {ART_W} cols x {len(art)} rows")
+    print(f"ASCII art: {art_w} cols x {len(art)} rows")
     print("Generated dark_mode.svg and light_mode.svg")
 
 
