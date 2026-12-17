@@ -9,12 +9,20 @@ PORTRAIT_PATH = Path("/Users/devansh/Downloads/Neutral Studio Portrait with Wavy
 OUT_DIR = Path(__file__).resolve().parent
 
 
-def image_to_ascii(path: Path, width: int = 38, height: int = 27, invert: bool = False) -> list[str]:
+CHAR_W = 7.8    # approx advance width of 13px monospace glyph
+LINE_H = 18.5  # SVG line height used in build_svg
+
+
+def image_to_ascii(path: Path, height: int = 27, invert: bool = False) -> list[str]:
     img = Image.open(path).convert("L")
     # Crop slightly to focus on head & shoulders
     w, h = img.size
     crop_box = (int(w * 0.14), int(h * 0.06), int(w * 0.86), int(h * 0.88))
     img = img.crop(crop_box)
+    # Pick column count so the rendered grid keeps the crop's true aspect ratio.
+    # (Characters are ~2.4x taller than they are wide, so cols must be much larger than rows.)
+    crop_w, crop_h = img.size
+    width = round(height * (crop_w / crop_h) * (LINE_H / CHAR_W))
     img = ImageOps.autocontrast(img, cutoff=2)
     img = ImageEnhance.Contrast(img).enhance(1.35)
     img = img.resize((width, height), Image.Resampling.LANCZOS)
@@ -113,7 +121,8 @@ def build_svg(ascii_lines: list[str], mode: str = "dark") -> str:
     line_h = 18.5
     start_y = 36
     ascii_x = 22
-    info_x = 390
+    ascii_cols = max(len(line) for line in ascii_lines)
+    info_x = round(ascii_x + ascii_cols * CHAR_W + 28)
 
     ascii_svg_parts = []
     for i, line in enumerate(ascii_lines):
@@ -179,8 +188,9 @@ def build_svg(ascii_lines: list[str], mode: str = "dark") -> str:
 
 
 def main() -> None:
-    ascii_dark = image_to_ascii(PORTRAIT_PATH, width=38, height=27, invert=False)
-    ascii_light = image_to_ascii(PORTRAIT_PATH, width=38, height=27, invert=True)
+    ascii_dark = image_to_ascii(PORTRAIT_PATH, height=27, invert=False)
+    ascii_light = image_to_ascii(PORTRAIT_PATH, height=27, invert=True)
+    print(f"ASCII grid: {len(ascii_dark[0])} cols x {len(ascii_dark)} rows")
 
     (OUT_DIR / "dark_mode.svg").write_text(build_svg(ascii_dark, "dark"), encoding="utf-8")
     (OUT_DIR / "light_mode.svg").write_text(build_svg(ascii_light, "light"), encoding="utf-8")
