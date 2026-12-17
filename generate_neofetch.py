@@ -1,71 +1,59 @@
 #!/usr/bin/env python3
-"""Generate Andrew6rant-style neofetch SVG cards (dark_mode.svg & light_mode.svg)."""
+"""Generate neofetch-style SVG cards (dark_mode.svg & light_mode.svg).
+
+Left side: ASCII art of an AI agent. Right side: profile info.
+To go back to the portrait version, check out commit 123a976 of this file.
+"""
 
 import html
 from pathlib import Path
-from PIL import Image, ImageOps, ImageEnhance
 
-PORTRAIT_PATH = Path("/Users/devansh/Downloads/Neutral Studio Portrait with Wavy Hair.png")
 OUT_DIR = Path(__file__).resolve().parent
+ART_W = 46  # columns in the ASCII art block
 
-
-CHAR_W = 7.8    # approx advance width of 13px monospace glyph
-LINE_H = 18.5  # SVG line height used in build_svg
-
-
-def image_to_ascii(path: Path, height: int = 27, invert: bool = False) -> list[str]:
-    img = Image.open(path).convert("L")
-    # Crop slightly to focus on head & shoulders
-    w, h = img.size
-    crop_box = (int(w * 0.14), int(h * 0.06), int(w * 0.86), int(h * 0.88))
-    img = img.crop(crop_box)
-    # Pick column count so the rendered grid keeps the crop's true aspect ratio.
-    # (Characters are ~2.4x taller than they are wide, so cols must be much larger than rows.)
-    crop_w, crop_h = img.size
-    width = round(height * (crop_w / crop_h) * (LINE_H / CHAR_W))
-    img = ImageOps.autocontrast(img, cutoff=2)
-    img = ImageEnhance.Contrast(img).enhance(1.35)
-    img = img.resize((width, height), Image.Resampling.LANCZOS)
-
-    # Dense -> sparse characters for dark background (bright pixels = dense chars)
-    # In portrait on neutral background, hair/shirt are dark and face is mid-bright.
-    # For dark mode terminal, light characters on dark bg look best when face/highlights are bright
-    # and background is subtle/empty. Let's inspect pixel distribution and map cleanly.
-    chars = " .,:;i1tfLCG08@"
-    if invert:
-        chars = chars[::-1]
-
-    pixels = list(img.getdata())
-    # Detect background brightness from top corners
-    corner_vals = [
-        img.getpixel((0, 0)),
-        img.getpixel((width - 1, 0)),
-        img.getpixel((1, 1)),
-        img.getpixel((width - 2, 1)),
-    ]
-    bg_val = sum(corner_vals) / len(corner_vals)
-
-    lines = []
-    for y in range(height):
-        row = []
-        for x in range(width):
-            p = pixels[y * width + x]
-            # Suppress flat studio background near corners
-            if abs(p - bg_val) < 16 and (x < 6 or x > width - 7 or y < 3):
-                row.append(" ")
-            else:
-                idx = int((p / 255) * (len(chars) - 1))
-                row.append(chars[idx])
-        lines.append("".join(row))
-    return lines
+# ---------------------------------------------------------------------------
+# ASCII art: an AI agent robot (head with antenna, body with tool/memory
+# panels, arms, legs, and a caption line).
+# ---------------------------------------------------------------------------
+AGENT_ART = [
+    "",
+    "     *      .       *        .      *",
+    "        .     *       .    *      .",
+    " " * 23 + "o",
+    " " * 23 + "|",
+    " " * 11 + "+" + "-" * 22 + "+",
+    " " * 11 + "|" + "     (O)       (O)    " + "|",
+    " " * 11 + "|" + "     '-'       '-'    " + "|",
+    " " * 11 + "|" + "     \\_________/      " + "|",
+    " " * 11 + "|" + " " * 22 + "|",
+    " " * 11 + "|" + "   >_  agent.run      " + "|",
+    " " * 11 + "+" + "-" * 22 + "+",
+    " " * 19 + "|__||__|" + " " * 19,
+    " " * 8 + "+" + "=" * 28 + "+",
+    "  [=]   |" + "   [ PLAN ]   [ TOOLS ]     " + "|   [=]  ",
+    "  [=]   |" + "   [ MEMORY ] [ LOOP ]      " + "|   [=]  ",
+    "  [=]   |" + "  > observe -> act -> log   " + "|   [=]  ",
+    "  [=]   |" + "  [#########---] 72%        " + "|   [=]  ",
+    " " * 5 + "   |" + " " * 28 + "|" + " " * 8,
+    " " * 8 + "+" + "=" * 28 + "+",
+    " " * 16 + "/|" + " " * 10 + "|\\",
+    " " * 14 + "/_|" + " " * 12 + "|_\\",
+    "  " + "~" * 42 + "  ",
+    "",
+    " " * 11 + "[ plan > act > observe ]",
+    "",
+]
 
 
 def make_row(key: str, value: str, total_width: int = 58) -> tuple[str, str, str]:
     """Return (key, dots, value) padded to total_width."""
-    # Format: ". Key: ..... Value"
     prefix_len = 2 + len(key) + 2  # ". " + key + ": "
     dots_len = max(2, total_width - prefix_len - len(value) - 1)
     return key, "." * dots_len, value
+
+
+CHAR_W = 7.8    # approx advance width of 13px monospace glyph
+LINE_H = 18.5   # SVG line height
 
 
 def build_svg(ascii_lines: list[str], mode: str = "dark") -> str:
@@ -115,10 +103,8 @@ def build_svg(ascii_lines: list[str], mode: str = "dark") -> str:
         ("kv", *make_row("Status", "Always down to chat ML systems")),
     ]
 
-    # SVG geometry
     svg_w = 985
     svg_h = 540
-    line_h = 18.5
     start_y = 36
     ascii_x = 22
     ascii_cols = max(len(line) for line in ascii_lines)
@@ -126,22 +112,18 @@ def build_svg(ascii_lines: list[str], mode: str = "dark") -> str:
 
     ascii_svg_parts = []
     for i, line in enumerate(ascii_lines):
-        y = start_y + i * line_h
-        escaped = html.escape(line)
+        y = start_y + i * LINE_H
         ascii_svg_parts.append(
-            f'<tspan x="{ascii_x}" y="{y:.1f}" xml:space="preserve">{escaped}</tspan>'
+            f'<tspan x="{ascii_x}" y="{y:.1f}" xml:space="preserve">{html.escape(line)}</tspan>'
         )
 
     info_svg_parts = []
-    # Vertically center info block slightly
     info_start_y = start_y + 12
     for i, item in enumerate(info_lines):
-        y = info_start_y + i * line_h
+        y = info_start_y + i * LINE_H
         kind = item[0]
         if kind == "blank":
-            info_svg_parts.append(
-                f'<tspan x="{info_x}" y="{y:.1f}" class="dot">.</tspan>'
-            )
+            info_svg_parts.append(f'<tspan x="{info_x}" y="{y:.1f}" class="dot">.</tspan>')
         elif kind == "header":
             _, title, dashes = item
             info_svg_parts.append(
@@ -188,12 +170,10 @@ def build_svg(ascii_lines: list[str], mode: str = "dark") -> str:
 
 
 def main() -> None:
-    ascii_dark = image_to_ascii(PORTRAIT_PATH, height=27, invert=False)
-    ascii_light = image_to_ascii(PORTRAIT_PATH, height=27, invert=True)
-    print(f"ASCII grid: {len(ascii_dark[0])} cols x {len(ascii_dark)} rows")
-
-    (OUT_DIR / "dark_mode.svg").write_text(build_svg(ascii_dark, "dark"), encoding="utf-8")
-    (OUT_DIR / "light_mode.svg").write_text(build_svg(ascii_light, "light"), encoding="utf-8")
+    art = [line.ljust(ART_W) for line in AGENT_ART]
+    (OUT_DIR / "dark_mode.svg").write_text(build_svg(art, "dark"), encoding="utf-8")
+    (OUT_DIR / "light_mode.svg").write_text(build_svg(art, "light"), encoding="utf-8")
+    print(f"ASCII art: {ART_W} cols x {len(art)} rows")
     print("Generated dark_mode.svg and light_mode.svg")
 
 
