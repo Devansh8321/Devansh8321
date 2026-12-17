@@ -2,7 +2,7 @@
 
 <img src="https://raw.githubusercontent.com/Devansh8321/Devansh8321/main/banner.jpg" alt="Devansh Artwani — ML Systems & AI Infrastructure Engineer · LLM Post-Training · Distributed Systems">
 
-I'm a software engineer and researcher who enjoys building at the intersection of **ML systems**, **AI agents**, and **distributed infrastructure**. Most of my time goes into making large-scale LLM post-training, agent sandboxes, and GPU clusters faster, more reliable, and easier to experiment with—usually with Python, PyTorch, Kubernetes, and Linux.
+I'm a software engineer who enjoys building real systems end to end—from backend services and distributed infrastructure to the ML side of things. I like sitting between traditional software engineering and AI engineering, making things reliable, scalable, and easy to work with—usually in Python, with Kubernetes and Linux in the mix.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Devansh8321/Devansh8321/main/info_dark.svg" />

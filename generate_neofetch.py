@@ -92,15 +92,15 @@ def build_svg(ascii_lines: list[str] | None, mode: str = "dark") -> str:
         ("header", "devansh@artwani", "-" * 42),
         ("kv", *make_row("OS", "macOS, Linux (Ubuntu)")),
         ("kv", *make_row("Host", "University of Alberta · Noah's Ark Lab")),
-        ("kv", *make_row("Kernel", "ML Systems & AI Infrastructure")),
+        ("kv", *make_row("Kernel", "Software Engineering & ML Systems")),
         ("kv", *make_row("IDE", "Cursor, VS Code, Neovim")),
         ("blank",),
         ("kv", *make_row("Languages.Code", "Python, C/C++, Java, TypeScript, SQL")),
         ("kv", *make_row("Stack.ML", "PyTorch, Ray, vLLM, Slurm")),
         ("kv", *make_row("Stack.Infra", "Kubernetes, Docker, BuildKit, Linux")),
         ("blank",),
-        ("kv", *make_row("Focus.Research", "LLM Post-Training, On-Policy Distillation")),
-        ("kv", *make_row("Focus.Systems", "Agent Sandboxes, GPU Clusters")),
+        ("kv", *make_row("Focus.Research", "Distributed Systems, LLM Post-Training")),
+        ("kv", *make_row("Focus.Systems", "Backend APIs, Cloud, GPU Clusters")),
         ("blank",),
         ("section", "Contact", "-" * 48),
         ("kv", *make_row("Email", "artwani@ualberta.ca")),
@@ -110,7 +110,7 @@ def build_svg(ascii_lines: list[str] | None, mode: str = "dark") -> str:
         ("section", "GitHub", "-" * 49),
         ("kv", *make_row("Public Repos", "15")),
         ("kv", *make_row("Featured", "OPD · SkillGraph · Fuzzy Control")),
-        ("kv", *make_row("Status", "Always down to chat ML systems")),
+        ("kv", *make_row("Status", "Always down to chat code & ML systems")),
     ]
 
     start_y = 36
