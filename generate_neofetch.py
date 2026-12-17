@@ -66,7 +66,7 @@ CHAR_W = 7.8    # approx advance width of 13px monospace glyph
 LINE_H = 18.5   # SVG line height
 
 
-def build_svg(ascii_lines: list[str], mode: str = "dark") -> str:
+def build_svg(ascii_lines: list[str] | None, mode: str = "dark") -> str:
     if mode == "dark":
         bg = "#161b22"
         border = "#30363d"
@@ -113,19 +113,25 @@ def build_svg(ascii_lines: list[str], mode: str = "dark") -> str:
         ("kv", *make_row("Status", "Always down to chat ML systems")),
     ]
 
-    svg_w = 985
-    svg_h = 540
     start_y = 36
     ascii_x = 22
-    ascii_cols = max(len(line) for line in ascii_lines)
-    info_x = round(ascii_x + ascii_cols * CHAR_W + 28)
-
     ascii_svg_parts = []
-    for i, line in enumerate(ascii_lines):
-        y = start_y + i * LINE_H
-        ascii_svg_parts.append(
-            f'<tspan x="{ascii_x}" y="{y:.1f}" xml:space="preserve">{html.escape(line)}</tspan>'
-        )
+    if ascii_lines:
+        svg_w = 985
+        svg_h = 540
+        ascii_cols = max(len(line) for line in ascii_lines)
+        info_x = round(ascii_x + ascii_cols * CHAR_W + 28)
+        for i, line in enumerate(ascii_lines):
+            y = start_y + i * LINE_H
+            ascii_svg_parts.append(
+                f'<tspan x="{ascii_x}" y="{y:.1f}" xml:space="preserve">{html.escape(line)}</tspan>'
+            )
+    else:
+        # Info-only card (no ASCII art)
+        svg_w = 620
+        svg_h = 470
+        start_y = 24
+        info_x = 28
 
     info_svg_parts = []
     info_start_y = start_y + 12
@@ -185,8 +191,11 @@ def main() -> None:
     art = [line.ljust(art_w) for line in lines]
     (OUT_DIR / "dark_mode.svg").write_text(build_svg(art, "dark"), encoding="utf-8")
     (OUT_DIR / "light_mode.svg").write_text(build_svg(art, "light"), encoding="utf-8")
+    # Info-only cards (no ASCII art), for placement under the intro paragraph
+    (OUT_DIR / "info_dark.svg").write_text(build_svg(None, "dark"), encoding="utf-8")
+    (OUT_DIR / "info_light.svg").write_text(build_svg(None, "light"), encoding="utf-8")
     print(f"ASCII art: {art_w} cols x {len(art)} rows")
-    print("Generated dark_mode.svg and light_mode.svg")
+    print("Generated dark_mode.svg, light_mode.svg, info_dark.svg, info_light.svg")
 
 
 if __name__ == "__main__":
